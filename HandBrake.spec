@@ -1,13 +1,13 @@
-%global commit0 2e91369bae27841e0ffdcbe2e0fac2aaa7e779cf
-%global date 20231008
+%global commit0 d565485a636f021ae0807b0fa9ad765feac35bd3
+%global date 20261220
 %global shortcommit0 %(c=%{commit0}; echo ${c:0:7})
 %global tag %{version}
 
 %global desktop_id fr.handbrake.ghb
 
 Name:           HandBrake
-Version:        1.11.2
-Release:        2%{?dist}
+Version:        1.12.0
+Release:        1%{?dist}
 Summary:        An open-source multiplatform video transcoder
 License:        GPLv2+
 URL:            http://handbrake.fr/
@@ -20,8 +20,12 @@ Source0:        https://github.com/%{name}/%{name}/archive/%{commit0}.tar.gz#/%{
 
 # Adjust dependencies when using system libraries:
 Patch0:         %{name}-deps.patch
-# Allow building with SVT-AV1 < 4
-Patch1:         https://sources.debian.org/data/main/h/handbrake/1.11.1%2Bds1-1/debian/patches/0006-Set-extended_crf_qindex_offset-only-for-SVT-AV1-4.patch
+# Allow building with SVT-AV1 < 4 (from Debian)
+Patch1:         0006-Set-extended_crf_qindex_offset-only-for-SVT-AV1-4.patch
+# Allow building with x265 < 4.3
+Patch2:         %{name}-x265-4.2.patch
+# FFmpeg < 9.1 has no chroma_location, all FFmpeg filters get disabled
+Patch3:         %{name}-ffmpeg-9.0.patch
 
 BuildRequires:  AMF-devel
 BuildRequires:  appstream
@@ -65,6 +69,7 @@ BuildRequires:  pkgconfig(libbluray)
 BuildRequires:  pkgconfig(libswresample)
 BuildRequires:  pkgconfig(libswscale)
 BuildRequires:  pkgconfig(libturbojpeg)
+BuildRequires:  pkgconfig(libudfread)
 BuildRequires:  pkgconfig(libxml-2.0)
 BuildRequires:  pkgconfig(numa)
 BuildRequires:  pkgconfig(ogg)
@@ -129,14 +134,16 @@ This package contains the command line version of the program.
 mkdir -p download build/contrib/include
 
 # Use system libraries in place of bundled ones
-for module in fdk-aac ffmpeg libdav1d libdovi libdvdnav libdvdread libbluray libvpl nvenc svt-av1 x265 zimg; do
+for module in fdk-aac ffmpeg libdav1d libdovi libdvdnav libdvdread libbluray libudfread libvpl nvenc svt-av1 x265 zimg; do
     sed -i -e "/MODULES += contrib\/$module/d" make/include/main.defs
 done
 
 %build
-echo "HASH=%{commit0}" > version.txt
+echo "URL=https://github.com/%{name}/%{name}.git" > version.txt
+echo "HASH=%{commit0}" >> version.txt
 echo "SHORTHASH=%{shortcommit0}" >> version.txt
-echo "DATE=$(date "+%Y-%m-%d %T")" >> version.txt
+echo "BRANCH=" >> version.txt
+echo "DATE=$(date -u "+%Y-%m-%d %T +0000")" >> version.txt
 %if 0%{?tag:1}
 echo "TAG=%{tag}" >> version.txt
 echo "TAG_HASH=%{commit0}" >> version.txt
@@ -206,6 +213,10 @@ appstream-util validate-relax --nonet %{buildroot}%{_metainfodir}/%{desktop_id}.
 %{_bindir}/HandBrakeCLI
 
 %changelog
+* Tue Dec 29 2026 Simone Caronni <negativo17@gmail.com> - 1.12.0-1
+- Update to 1.12.0.
+- Fix version reported by the program.
+
 * Sun Sep 20 2026 Simone Caronni <negativo17@gmail.com> - 1.11.2-2
 - Rebuild for updated dependencies.
 

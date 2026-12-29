@@ -1,0 +1,13 @@
+diff -Naur HandBrake-1.12.0.old/libhb/encx265.c HandBrake-1.12.0/libhb/encx265.c
+--- HandBrake-1.12.0.old/libhb/encx265.c	2026-12-29 18:59:40.131297891 +0100
++++ HandBrake-1.12.0/libhb/encx265.c	2026-12-29 18:59:40.276973798 +0100
+@@ -183,7 +183,9 @@
+      * Disable MCSTF to mantain more sane preset defaults
+      */
+     param->bEnableTemporalFilter = 0;
++#if X265_BUILD >= 217
+     param->bSelectiveMCSTF = 0;
++#endif
+ 
+     /*
+      * Some HandBrake-specific defaults; users can override them
