@@ -7,7 +7,7 @@
 
 Name:           HandBrake
 Version:        1.12.0
-Release:        1%{?dist}
+Release:        2%{?dist}
 Summary:        An open-source multiplatform video transcoder
 License:        GPLv2+
 URL:            http://handbrake.fr/
@@ -22,10 +22,6 @@ Source0:        https://github.com/%{name}/%{name}/archive/%{commit0}.tar.gz#/%{
 Patch0:         %{name}-deps.patch
 # Allow building with SVT-AV1 < 4 (from Debian)
 Patch1:         0006-Set-extended_crf_qindex_offset-only-for-SVT-AV1-4.patch
-# Allow building with x265 < 4.3
-Patch2:         %{name}-x265-4.2.patch
-# FFmpeg < 9.1 has no chroma_location, all FFmpeg filters get disabled
-Patch3:         %{name}-ffmpeg-9.0.patch
 
 BuildRequires:  AMF-devel
 BuildRequires:  appstream
@@ -62,7 +58,8 @@ BuildRequires:  pkgconfig(gtk4) >= 4.4
 BuildRequires:  pkgconfig(jansson)
 BuildRequires:  pkgconfig(libass)
 BuildRequires:  pkgconfig(libavcodec)
-BuildRequires:  pkgconfig(libavfilter)
+# FFmpeg < 9.1 has no chroma_location, all FFmpeg filters get disabled
+BuildRequires:  pkgconfig(libavfilter) >= 12.8.100
 BuildRequires:  pkgconfig(libavformat)
 BuildRequires:  pkgconfig(libavutil)
 BuildRequires:  pkgconfig(libbluray)
@@ -79,7 +76,7 @@ BuildRequires:  pkgconfig(theoraenc)
 BuildRequires:  pkgconfig(vorbis)
 BuildRequires:  pkgconfig(vorbisenc)
 BuildRequires:  pkgconfig(x264)
-BuildRequires:  pkgconfig(x265)
+BuildRequires:  pkgconfig(x265) >= 4.3
 BuildRequires:  python3
 BuildRequires:  tar
 BuildRequires:  wget
@@ -213,6 +210,9 @@ appstream-util validate-relax --nonet %{buildroot}%{_metainfodir}/%{desktop_id}.
 %{_bindir}/HandBrakeCLI
 
 %changelog
+* Thu Dec 31 2026 Simone Caronni <negativo17@gmail.com> - 1.12.0-2
+- Drop patches for older x265 and FFmpeg.
+
 * Tue Dec 29 2026 Simone Caronni <negativo17@gmail.com> - 1.12.0-1
 - Update to 1.12.0.
 - Fix version reported by the program.
